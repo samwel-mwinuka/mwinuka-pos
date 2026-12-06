@@ -54,7 +54,7 @@ th{background:var(--soft)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap">
 </head><body>
 <div id="gate" style="max-width:420px;margin:0 auto"><h1>Mwinuka POS</h1><p id="gm" class="mut">Ingia au jisajili</p>
-<form id="lf"><label>Email<input id="le" type="email" required></label><label>Password<input id="lp" type="password" minlength="6" required></label><label>Jina la biashara (ukijisajili)<input id="lb" maxlength="60"></label><label>Simu (ukijisajili)<input id="lt" type="tel" maxlength="20"></label><button>Ingia</button><button type="button" class="s" id="reg">Jisajili</button></form></div>
+<form id="lf"><label>Email<input id="le" type="email" required></label><label>Password<input id="lp" type="password" minlength="6" required></label><label>Jina la biashara (ukijisajili)<input id="lb" maxlength="60"></label><label>Simu (ukijisajili)<input id="lt" type="tel" maxlength="20"></label><button>Ingia</button><button type="button" class="s" id="reg">Jisajili</button><button type="button" class="s" id="rst">Nimesahau password</button><p class="mut">Ukijisajili unakubali <a href="terms.html">Masharti ya matumizi</a> na <a href="privacy.html">Sera ya faragha</a>.</p></form></div>
 <div id="app" hidden>
 <div id="subbox" class="cart" style="max-width:1040px;margin:0 auto 12px"><strong id="substat"></strong><details><summary>Lipia subscription</summary><p id="payinfo"></p>
 <form id="sf"><label>Kiasi (TSh)<input id="sa" type="number" min="10000" step="10000" value="10000" required></label><label>Namba ya muamala<input id="sr" required maxlength="30" pattern="[A-Za-z0-9.]+"></label><button>Tuma kwa uhakiki</button></form></details><button class="s" id="out">Toka</button></div>
@@ -89,11 +89,21 @@ th{background:var(--soft)}
  <h2>Wateja na madeni</h2><div id="clist"></div><div id="chist"></div>
 </section>
 <section id="wau" hidden>
- <h2>Jina la biashara yako</h2>
- <form id="bf"><label>Jina<input id="bn" required maxlength="60"></label><button>Hifadhi jina</button></form>
  <h2>Ongeza muuzaji</h2>
  <form id="wf"><label>Jina la muuzaji<input id="wn" required maxlength="60"></label><button>Hifadhi muuzaji</button></form>
  <h2>Wauzaji</h2><div id="wlist"></div>
+</section>
+<section id="akn" hidden>
+ <h2>Akaunti yako</h2>
+ <div class="cart"><div><span class="mut">Email</span><br><strong id="ace"></strong></div><div><span class="mut">Subscription</span><br><strong id="acd"></strong></div></div>
+ <h2>Taarifa za biashara</h2>
+ <form id="acf"><label>Jina la biashara<input id="acb" required maxlength="60"></label><label>Simu<input id="acp" type="tel" required maxlength="20"></label><button>Hifadhi taarifa</button></form>
+ <h2>Badilisha password</h2>
+ <form id="pwf"><label>Password ya sasa<input id="pwo" type="password" autocomplete="current-password" required></label><label>Password mpya (herufi 6 au zaidi)<input id="pwn" type="password" autocomplete="new-password" minlength="6" required></label><label>Rudia password mpya<input id="pwr" type="password" autocomplete="new-password" minlength="6" required></label><button>Badilisha password</button></form>
+ <h2>Msaada na sera</h2>
+ <p>Msaada: <strong>0745716670</strong> (Samwel Moses Mwinuka). Kufutiwa akaunti au kupata nakala ya taarifa zako, tupigie.</p>
+ <p><a href="terms.html">Masharti ya matumizi</a> · <a href="privacy.html">Sera ya faragha</a></p>
+ <p><button class="s" id="out2">Toka kwenye akaunti</button></p>
 </section>
 <section id="rip" hidden><div id="report"></div></section>
 </main>
@@ -201,7 +211,7 @@ function render(){
  $("mlist").innerHTML=table(["Muda","Aina","Maelezo","Kiasi","Aliyerekodi",""],moves.slice(0,60).map(m=>`<tr><td>${when(m.t)}</td><td>${lab[m.type]||""}</td><td>${esc(m.label)}${m.note?" · "+esc(m.note):""}</td><td>${tsh(m.amount)}</td><td>${esc(who(m.by))}</td><td>${m.type==="expense"?`<button class="s" data-dm="${esc(m.id)}">Futa</button>`:""}</td></tr>`),"Bado hakuna rekodi.");
  $("report").innerHTML=periodBar("rip")+statsHTML(t)+"<h2>Mwezi kwa mwezi</h2>"+table(["Mwezi","Mauzo","Faida ghafi","Matumizi na hasara","Faida halisi"],byMonth(t).map(o=>`<tr><td>${monthName(o.k)}</td><td>${tsh(o.r)}</td><td>${tsh(o.p)}</td><td>${tsh(o.o)}</td><td class="${o.p-o.o<0?"bad":"good"}">${tsh(o.p-o.o)}</td></tr>`),"Hakuna rekodi katika kipindi hiki.")+`<h2>Mauzo kwa bidhaa</h2>`+table(["Bidhaa","Idadi","Mauzo","Faida / hasara"],byProduct(t.s).map(o=>`<tr><td>${esc(o.n)}</td><td>${qf(o.q)}</td><td>${tsh(o.r)}</td><td class="${o.p<0?"bad":"good"}">${tsh(o.p)}</td></tr>`),"Hakuna mauzo katika kipindi hiki.")+"<h2>Mauzo kwa muuzaji</h2>"+table(["Muuzaji","Mara","Mauzo","Faida / hasara"],bySeller(t.s).map(o=>`<tr><td>${esc(o.n)}</td><td>${o.c}</td><td>${tsh(o.r)}</td><td class="${o.p<0?"bad":"good"}">${tsh(o.p)}</td></tr>`),"Hakuna mauzo katika kipindi hiki.")+(dl&&(t.s.length||t.m.length)?'<p><button id="csv">Pakua taarifa (CSV)</button></p>':"");
 }
-let tabs=[["muh","Muhtasari"],["uza","Uza"],["stoo","Stoo"],["mat","Matumizi"],["wat","Wateja na madeni"],["wau","Biashara na wauzaji"],["rip","Ripoti"]];
+let tabs=[["muh","Muhtasari"],["uza","Uza"],["stoo","Stoo"],["mat","Matumizi"],["wat","Wateja na madeni"],["wau","Wauzaji"],["rip","Ripoti"],["akn","Akaunti"]];
 function show(k){tab=k;tabs.forEach(([i])=>$(i).hidden=i!==k);$("nav").innerHTML=tabs.map(([i,l])=>`<button role="tab" aria-selected="${i===k}" data-tab="${i}">${l}</button>`).join("");render()}
 /* kubofya mara mbili kuthibitisha */
 function sure(b){if(b.dataset.ok)return true;b.dataset.ok=1;const o=b.textContent;b.textContent="Thibitisha?";setTimeout(()=>{delete b.dataset.ok;b.textContent=o},3000);return false}
@@ -212,7 +222,6 @@ document.addEventListener("change",e=>{const c=e.target.classList;if(c.contains(
  const i=e.target.dataset.i;if(i!==undefined){const k=e.target.dataset.k;let v=num(e.target.value);if(k==="qty"){const p=products.find(p=>p.id===cart[i].pid);v=v>0?v:1;if(p&&!p.service)v=Math.min(v,p.stock)}cart[i][k]=Math.max(v,0);renderCart()}});
 $("seller").onchange=e=>{pick=e.target.value;try{localStorage.setItem("muuzaji",pick)}catch{}};
 $("wf").onsubmit=async e=>{e.preventDefault();const name=$("wn").value.trim();if(!name)return;if(sellers.some(w=>w.name.toLowerCase()===name.toLowerCase()))return say("Jina hilo tayari lipo.");if(await run(()=>db.collection("sellers").doc().set({name}),"Muuzaji amehifadhiwa"))$("wf").reset()};
-$("bf").onsubmit=async e=>{e.preventDefault();const name=$("bn").value.trim();if(name)await run(()=>db.collection("settings").doc("biz").set({name}),"Jina limehifadhiwa")};
 $("pt").onchange=kind;$("disc").oninput=sums;$("pay").onchange=sums;
 $("cf").onsubmit=async e=>{e.preventDefault();const name=$("cn").value.trim();if(!name)return;if(await run(()=>db.collection("customers").doc().set({name,phone:$("ct").value.trim(),log:[],base:0}),"Mteja amehifadhiwa"))$("cf").reset()};
 $("df").onsubmit=async e=>{e.preventDefault();const c=customers.find(c=>c.id===$("dc").value),a=num($("da").value);if(!c||a<=0)return say("Chagua mteja na kiasi.");if(a>balance(c))return say("Kiasi kinazidi deni lake: "+tsh(Math.max(balance(c),0)));
@@ -262,7 +271,6 @@ function listen(){const seen=new Set();const timer=setTimeout(()=>$("status").te
  const sub=(name,q,set)=>q.onSnapshot(async s=>{set(s.docs.map(d=>({id:d.id,...d.data()})));if(!s.metadata.fromCache){seen.add(name);if(seen.size===5){clearTimeout(timer);$("status").textContent=demo?"Hali ya majaribio: bidhaa za mfano, hazihifadhiwi":canWrite?"Data inahifadhiwa na kushirikiwa":"Unatazama tu"}}
   render();if(user){const ids=[...new Set([...sales,...moves].map(x=>x.by).filter(Boolean))];if(ids.length){try{names=await user.profiles(ids);render()}catch{}}}},()=>{clearTimeout(timer);$("status").textContent="Imeshindwa kusoma data. Fungua ukurasa upya."});
  sub("w",db.collection("sellers"),v=>sellers=v.sort((a,b)=>a.name.localeCompare(b.name)));
- db.collection("settings").onSnapshot(q=>{const d=q.docs.find(d=>d.id==="biz");if(d){$("biz").textContent=d.data().name;if(document.activeElement!==$("bn"))$("bn").value=d.data().name}},()=>{});
  sub("c",db.collection("customers"),v=>customers=v.sort((a,b)=>a.name.localeCompare(b.name)));
  sub("p",db.collection("products"),v=>products=v.sort((a,b)=>a.name.localeCompare(b.name)));
  sub("s",db.collection("sales").orderBy("t","desc").limit(1000),v=>sales=v.sort((a,b)=>b.t-a.t));
@@ -277,9 +285,18 @@ function shopDB(){const base=fs.collection("shops").doc(shopId);return{collectio
  return{...qw(c),doc(id){const r=id?c.doc(id):c.doc();return{id:r.id,ref:r,get:async()=>wrap(await r.get()),set:d=>r.set(d),update:d=>r.update(d),delete:()=>r.delete()}}}}}}
 function subStatus(){const left=Math.ceil((num(shop.until)-Date.now())/864e5);canWrite=left>0;
  $("substat").textContent=left>0?shop.biz+": siku "+left+" zimebaki":shop.biz+": subscription haijawashwa au imeisha. Unaweza kutazama tu.";
- $("substat").className=left>5?"good":left>0?"warn":"bad";$("biz").textContent=shop.biz;sums()}
+ $("substat").className=left>5?"good":left>0?"warn":"bad";$("biz").textContent=shop.biz;updAcc();sums()}
 $("payinfo").textContent=window.MALIPO;
-$("out").onclick=()=>auth.signOut().then(()=>location.reload());
+$("out").onclick=$("out2").onclick=()=>auth.signOut().then(()=>location.reload());
+function updAcc(){if(!shop)return;const left=Math.ceil((num(shop.until)-Date.now())/864e5);$("ace").textContent=shop.email||"";
+ $("acd").textContent=left>0?"Siku "+left+" zimebaki (hadi "+new Date(shop.until).toLocaleDateString("en-GB")+")":"Haijawashwa au imeisha";
+ if(document.activeElement!==$("acb")&&document.activeElement!==$("acp")&&!$("acf").dataset.dirty){$("acb").value=shop.biz||"";$("acp").value=shop.phone||""}}
+$("acf").oninput=()=>$("acf").dataset.dirty=1;
+$("acf").onsubmit=async e=>{e.preventDefault();const biz=$("acb").value.trim(),phone=$("acp").value.trim();if(!biz||!phone)return say("Jaza jina na simu.");
+ try{await fs.collection("shops").doc(shopId).update({biz,phone});delete $("acf").dataset.dirty;say("Taarifa zimehifadhiwa")}catch{say("Haikuhifadhiwa. Angalia mtandao.")}};
+$("pwf").onsubmit=async e=>{e.preventDefault();const o=$("pwo").value,n=$("pwn").value;if(n.length<6)return say("Password mpya iwe herufi 6 au zaidi.");if(n!==$("pwr").value)return say("Password mpya hazifanani.");if(n===o)return say("Password mpya iwe tofauti na ya sasa.");
+ try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));await u.updatePassword(n);$("pwf").reset();say("Password imebadilishwa")}
+ catch(x){say(["auth/wrong-password","auth/invalid-credential"].includes(x.code)?"Password ya sasa si sahihi.":x.code==="auth/too-many-requests"?"Majaribio mengi. Subiri kidogo kisha ujaribu tena.":x.code==="auth/weak-password"?"Password mpya ni dhaifu.":"Haikubadilishwa. Ingia upya kisha ujaribu tena.")}};
 $("lf").onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword($("le").value,$("lp").value)}catch(x){$("gm").textContent=authError(x)}};
 let registering=null;
 $("reg").onclick=async()=>{const biz=$("lb").value.trim(),phone=$("lt").value.trim(),email=$("le").value.trim();if(!biz||!phone||!email||$("lp").value.length<6)return $("gm").textContent="Jaza email, password (herufi 6+), jina la biashara na simu.";
@@ -292,5 +309,10 @@ auth.onAuthStateChanged(async u=>{if(!u||started)return;started=true;shopId=u.ui
  dl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv"}));a.download=filename;a.click()}};
  ref.onSnapshot(d=>{if(!d.exists)return;const first=!shop;shop=d.data();subStatus();if(first){show("muh");renderCart();listen()}else render()});
  setInterval(()=>{if(shop)subStatus()},60000)});
+</script>
+<script>
+$("rst").onclick=async()=>{const e=$("le").value.trim();if(!e)return $("gm").textContent="Andika email yako kwanza, kisha bonyeza Nimesahau password.";
+ try{await auth.sendPasswordResetEmail(e)}catch(x){if(x.code==="auth/network-request-failed")return $("gm").textContent="Hakuna mtandao.";if(x.code==="auth/invalid-email")return $("gm").textContent="Email si sahihi."}
+ $("gm").textContent="Kama email hiyo imesajiliwa, utapata ujumbe wa kubadilisha password. Angalia pia Spam."};
 </script>
 </body></html>
