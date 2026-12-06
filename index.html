@@ -72,8 +72,10 @@ th{background:var(--soft)}
 <section id="stoo" hidden>
  <h2 id="ptitle">Ongeza bidhaa</h2>
  <form id="pf"><label>Aina<select id="pt"><option value="">Bidhaa (ina stoo)</option><option value="1">Huduma (haina stoo)</option></select></label><label>Jina<input id="pn" required maxlength="80"></label><label>Bei ya kununua au gharama<input id="pb" type="number" min="0" step="any" required></label><label>Bei ya kuuza<input id="ps" type="number" min="0" step="any" required></label><label>Idadi iliyopo<input id="pk" type="number" min="0" step="any" required></label><label>Tahadhari ikibaki<input id="pm" type="number" min="0" step="any" value="5" required></label><button>Hifadhi bidhaa</button><button type="button" class="s" id="pc">Safisha</button></form>
+ <div id="pcalc" class="mut"></div>
  <h2>Pokea mzigo au toa ulioharibika</h2>
  <form id="mf"><label>Bidhaa<select id="mp" required></select></label><label>Kitendo<select id="mt"><option value="restock">Pokea mzigo mpya</option><option value="loss">Hasara (imeharibika, imeisha muda, imepotea)</option></select></label><label>Idadi<input id="mq" type="number" min="0.01" step="any" required></label><label>Bei ya kununua kwa moja (mzigo mpya)<input id="mc" type="number" min="0" step="any"></label><label>Maelezo<input id="mn" maxlength="120"></label><button>Rekodi</button></form>
+ <div id="mcalc" class="mut"></div>
  <h2>Bidhaa zilizopo</h2><div id="plist"></div>
 </section>
 <section id="mat" hidden>
@@ -173,8 +175,9 @@ function byProduct(s){const g={};s.forEach(x=>lines(x).forEach(i=>{const o=g[i.p
 function bySeller(s){const g=new Map;s.forEach(x=>{const n=seller(x),o=g.get(n)||{n,c:0,r:0,p:0};g.set(n,o);o.c++;lines(x).forEach(i=>{o.r+=i.qty*i.price;o.p+=i.qty*(i.price-i.cost)})});return[...g.values()].sort((a,b)=>b.r-a.r)}
 const who=id=>names[id]?.name||(id&&id===me?"Mimi":"Mfanyakazi");
 
+const lineTxt=c=>qf(c.qty)+" × "+tsh(c.price)+" = "+tsh(c.qty*c.price);
 function renderCart(){
- $("cart").innerHTML=cart.length?cart.map((c,i)=>`<div class="ln"><span>${esc(c.name)}</span><input id="cq${i}" data-i="${i}" data-k="qty" type="number" min="0.01" step="any" value="${c.qty}" aria-label="Idadi"><input id="cp${i}" data-i="${i}" data-k="price" type="number" min="0" step="any" value="${c.price}" aria-label="Bei kwa moja"><button class="s" data-rm="${i}" aria-label="Ondoa">✕</button></div>`).join(""):'<p class="mut">Gusa bidhaa kuiongeza hapa.</p>';sums()}
+ $("cart").innerHTML=cart.length?cart.map((c,i)=>`<div><div class="ln"><span>${esc(c.name)}</span><input id="cq${i}" data-i="${i}" data-k="qty" type="number" min="0.01" step="any" value="${c.qty}" aria-label="Idadi"><input id="cp${i}" data-i="${i}" data-k="price" type="number" min="0" step="any" value="${c.price}" aria-label="Bei kwa moja"><button class="s" data-rm="${i}" aria-label="Ondoa">✕</button></div><div class="mut" id="lt${i}">${lineTxt(c)}</div></div>`).join(""):'<p class="mut">Gusa bidhaa kuiongeza hapa.</p>';sums()}
 function calc(){const sub=cart.reduce((a,c)=>a+c.qty*c.price,0),disc=Math.max(num($("disc").value),0),t=sub-disc;return{sub,disc,t,p:t-cart.reduce((a,c)=>a+c.qty*c.cost,0)}}
 function sums(){const{t,p,disc,sub}=calc();$("total").textContent=tsh(t);
  $("cprof").textContent=!cart.length?"":disc>sub?"Punguzo limezidi jumla ya bidhaa.":(p<0?"Hasara kwenye mauzo haya: ":"Faida kwenye mauzo haya: ")+tsh(Math.abs(p));
@@ -219,7 +222,7 @@ function kind(){const v=!!$("pt").value;$("pk").disabled=v||!!editing;$("pm").di
 function clearP(){editing=null;$("pf").reset();$("pt").disabled=false;$("pm").disabled=false;$("ptitle").textContent="Ongeza bidhaa";$("pk").disabled=false}
 
 document.addEventListener("change",e=>{const c=e.target.classList;if(c.contains("per")){period=e.target.value;render();loadOlder()}if(c.contains("pm")&&e.target.value){pm=e.target.value;render();loadOlder()}if(c.contains("py")){py=Number(e.target.value);render();loadOlder()}
- const i=e.target.dataset.i;if(i!==undefined){const k=e.target.dataset.k;let v=num(e.target.value);if(k==="qty"){const p=products.find(p=>p.id===cart[i].pid);v=v>0?v:1;if(p&&!p.service)v=Math.min(v,p.stock)}cart[i][k]=Math.max(v,0);renderCart()}});
+ const i=e.target.dataset.i;if(i!==undefined){const k=e.target.dataset.k;let v=num(e.target.value);if(k==="qty"){const p=products.find(p=>p.id===cart[i].pid);v=v>0?v:1;if(p&&!p.service)v=Math.min(v,p.stock)}cart[i][k]=Math.max(v,0);e.target.value=cart[i][k];const l=$("lt"+i);if(l)l.textContent=lineTxt(cart[i]);sums()}});
 $("seller").onchange=e=>{pick=e.target.value;try{localStorage.setItem("muuzaji",pick)}catch{}};
 $("wf").onsubmit=async e=>{e.preventDefault();const name=$("wn").value.trim();if(!name)return;if(sellers.some(w=>w.name.toLowerCase()===name.toLowerCase()))return say("Jina hilo tayari lipo.");if(await run(()=>db.collection("sellers").doc().set({name}),"Muuzaji amehifadhiwa"))$("wf").reset()};
 $("pt").onchange=kind;$("disc").oninput=sums;$("pay").onchange=sums;
@@ -314,5 +317,19 @@ auth.onAuthStateChanged(async u=>{if(!u||started)return;started=true;shopId=u.ui
 $("rst").onclick=async()=>{const e=$("le").value.trim();if(!e)return $("gm").textContent="Andika email yako kwanza, kisha bonyeza Nimesahau password.";
  try{await auth.sendPasswordResetEmail(e)}catch(x){if(x.code==="auth/network-request-failed")return $("gm").textContent="Hakuna mtandao.";if(x.code==="auth/invalid-email")return $("gm").textContent="Email si sahihi."}
  $("gm").textContent="Kama email hiyo imesajiliwa, utapata ujumbe wa kubadilisha password. Angalia pia Spam."};
+</script>
+<script>
+/* hesabu za moja kwa moja unapoandika */
+document.addEventListener("input",e=>{const t=e.target,i=t.dataset.i;if(i===undefined||!cart[i])return;const k=t.dataset.k;let v=Math.max(num(t.value),0);
+ if(k==="qty"){const p=products.find(p=>p.id===cart[i].pid);if(p&&!p.service&&v>p.stock){v=p.stock;t.value=v;say("Stoo ina "+qf(p.stock)+" tu.")}}
+ cart[i][k]=v;const l=$("lt"+i);if(l)l.textContent=lineTxt(cart[i]);sums()});
+function pcalc(){const sv=$("pt").value==="1",b=num($("pb").value),s=num($("ps").value),q=num($("pk").value);const el=$("pcalc");
+ if(sv||!(q>0)||editing){el.textContent="";return}
+ const cost=b*q,val=s*q,pr=val-cost;el.textContent="Gharama ya mzigo: "+tsh(cost)+" · Thamani ya kuuza: "+tsh(val)+" · "+(pr<0?"Hasara inayotarajiwa: ":"Faida inayotarajiwa: ")+tsh(Math.abs(pr))+(cost>0?" ("+Math.round(pr/cost*100)+"%)":"")}
+["pb","ps","pk","pt"].forEach(id=>$(id).addEventListener("input",pcalc));$("pt").addEventListener("change",pcalc);$("pf").addEventListener("reset",()=>setTimeout(pcalc,0));
+function mcalc(){const p=products.find(p=>p.id===$("mp").value),q=num($("mq").value),el=$("mcalc");if(!p||!(q>0)){el.textContent="";return}
+ const c=$("mc").value===""?num(p.buy):num($("mc").value),loss=$("mt").value==="loss";
+ el.textContent=loss?"Hasara ya mzigo: "+tsh(q*num(p.buy))+" ("+qf(q)+" × "+tsh(p.buy)+")":"Gharama ya mzigo mpya: "+tsh(q*c)+" ("+qf(q)+" × "+tsh(c)+")"}
+["mp","mt","mq","mc"].forEach(id=>$(id).addEventListener("input",mcalc));["mp","mt"].forEach(id=>$(id).addEventListener("change",mcalc));$("mf").addEventListener("reset",()=>setTimeout(mcalc,0));
 </script>
 </body></html>
