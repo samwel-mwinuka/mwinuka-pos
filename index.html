@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>Mwinuka POS</title>
+<title>Biashara Yangu POS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1565d8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* Layout: leja ya duka. Kichupo juu, kazi moja kwa kila ukurasa; Uza ina bidhaa na risiti pembeni. */
 :root{--bg:#f6faff;--card:#ffffff;--fg:#17263d;--mut:#586983;--line:#dbe6f5;--acc:#1565d8;--on:#ffffff;--good:#157a3d;--bad:#c0291f;--warn:#935800;--soft:#e8f1ff;--sun:#ffc83d;color-scheme:light;
@@ -53,12 +57,12 @@ th{background:var(--soft)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap">
 </head><body>
-<div id="gate" style="max-width:420px;margin:0 auto"><h1>Mwinuka POS</h1><p id="gm" class="mut">Ingia au jisajili</p>
-<form id="lf"><label>Email<input id="le" type="email" required></label><label>Password<input id="lp" type="password" minlength="6" required></label><label>Jina la biashara (ukijisajili)<input id="lb" maxlength="60"></label><label>Simu (ukijisajili)<input id="lt" type="tel" maxlength="20"></label><button>Ingia</button><button type="button" class="s" id="reg">Jisajili</button><button type="button" class="s" id="rst">Nimesahau password</button><p class="mut">Ukijisajili unakubali <a href="terms.html">Masharti ya matumizi</a> na <a href="privacy.html">Sera ya faragha</a>.</p></form></div>
+<div id="gate" style="max-width:420px;margin:0 auto"><h1>Biashara Yangu POS</h1><p id="gm" class="mut">Ingia au jisajili</p>
+<form id="lf"><label>Email<input id="le" type="email" required></label><label>Password<input id="lp" type="password" minlength="6" required></label><label>Jina la biashara (ukijisajili)<input id="lb" maxlength="60"></label><label>Simu (ukijisajili)<input id="lt" type="tel" maxlength="20"></label><button>Ingia</button><button type="button" class="s" id="reg">Jisajili</button><button type="button" class="s" id="rst">Nimesahau password</button><button type="button" class="s inst" hidden>Weka app kwenye simu</button><p class="mut">Ukijisajili unakubali <a href="terms.html">Masharti ya matumizi</a> na <a href="privacy.html">Sera ya faragha</a>.</p></form></div>
 <div id="app" hidden>
 <div id="subbox" class="cart" style="max-width:1040px;margin:0 auto 12px"><strong id="substat"></strong><details><summary>Lipia subscription</summary><p id="payinfo"></p>
 <form id="sf"><label>Kiasi (TSh)<input id="sa" type="number" min="10000" step="10000" value="10000" required></label><label>Namba ya muamala<input id="sr" required maxlength="30" pattern="[A-Za-z0-9.]+"></label><button>Tuma kwa uhakiki</button></form></details><button class="s" id="out">Toka</button></div>
-<header><div><h1>Mwinuka POS</h1><div class="mut" id="biz">Mwinuka Point of Sale</div></div><span class="mut" id="status">Inaunganisha…</span></header>
+<header><div><h1>Biashara Yangu POS</h1><div class="mut" id="biz">Mfumo wa mauzo</div></div><span class="mut" id="status">Inaunganisha…</span></header>
 <nav id="nav" role="tablist"></nav>
 <main>
 <section id="muh"></section>
@@ -102,6 +106,9 @@ th{background:var(--soft)}
  <form id="acf"><label>Jina la biashara<input id="acb" required maxlength="60"></label><label>Simu<input id="acp" type="tel" required maxlength="20"></label><button>Hifadhi taarifa</button></form>
  <h2>Badilisha password</h2>
  <form id="pwf"><label>Password ya sasa<input id="pwo" type="password" autocomplete="current-password" required></label><label>Password mpya (herufi 6 au zaidi)<input id="pwn" type="password" autocomplete="new-password" minlength="6" required></label><label>Rudia password mpya<input id="pwr" type="password" autocomplete="new-password" minlength="6" required></label><button>Badilisha password</button></form>
+ <div class="inst" hidden><h2>Weka app kwenye simu</h2><p class="mut">Itaonekana kama app za kawaida kwenye skrini ya simu yako.</p><button type="button" class="s">Weka app kwenye simu</button></div>
+ <h2>Futa akaunti</h2>
+ <form id="dlf"><p class="mut">Hii inafuta kabisa akaunti yako na data zote za biashara: bidhaa, mauzo, wateja na madeni. Haiwezi kurudishwa. Pakua taarifa zako kwanza kwenye Ripoti. Rekodi za malipo ya subscription zinabaki kwa hesabu za mwendeshaji.</p><label>Password yako<input id="dlp" type="password" autocomplete="current-password" required></label><label>Andika neno FUTA kuthibitisha<input id="dlw" autocomplete="off" required></label><button id="dlb" class="danger">Futa akaunti yangu</button></form>
  <h2>Msaada na sera</h2>
  <p>Msaada: <strong>0745716670</strong> (Samwel Moses Mwinuka). Kufutiwa akaunti au kupata nakala ya taarifa zako, tupigie.</p>
  <p><a href="terms.html">Masharti ya matumizi</a> · <a href="privacy.html">Sera ya faragha</a></p>
@@ -331,5 +338,20 @@ function mcalc(){const p=products.find(p=>p.id===$("mp").value),q=num($("mq").va
  const c=$("mc").value===""?num(p.buy):num($("mc").value),loss=$("mt").value==="loss";
  el.textContent=loss?"Hasara ya mzigo: "+tsh(q*num(p.buy))+" ("+qf(q)+" × "+tsh(p.buy)+")":"Gharama ya mzigo mpya: "+tsh(q*c)+" ("+qf(q)+" × "+tsh(c)+")"}
 ["mp","mt","mq","mc"].forEach(id=>$(id).addEventListener("input",mcalc));["mp","mt"].forEach(id=>$(id).addEventListener("change",mcalc));$("mf").addEventListener("reset",()=>setTimeout(mcalc,0));
+</script>
+<style>.danger{background:var(--bad);border-color:var(--bad);color:#fff}#dlf p{grid-column:1/-1;margin:0}</style>
+<script>
+let ip=null;const insts=()=>document.querySelectorAll(".inst");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;insts().forEach(x=>x.hidden=false)});
+addEventListener("appinstalled",()=>insts().forEach(x=>x.hidden=true));
+document.addEventListener("click",async e=>{const b=e.target.closest("button.inst, .inst button");if(!b||!ip)return;ip.prompt();try{await ip.userChoice}catch{}ip=null;insts().forEach(x=>x.hidden=true)});
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+$("dlf").onsubmit=async e=>{e.preventDefault();if($("dlw").value.trim().toUpperCase()!=="FUTA")return say("Andika neno FUTA kuthibitisha.");
+ const btn=$("dlb");btn.disabled=true;
+ try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$("dlp").value));
+  const base=fs.collection("shops").doc(shopId);
+  for(const c of ["products","sales","moves","sellers","customers","settings"])for(;;){const q=await base.collection(c).limit(400).get();if(q.empty)break;const b=fs.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+  await base.delete();await u.delete();say("Akaunti imefutwa.");setTimeout(()=>location.reload(),800)}
+ catch(x){btn.disabled=false;say(["auth/wrong-password","auth/invalid-credential"].includes(x.code)?"Password si sahihi.":x.code==="permission-denied"?"Hairuhusiwi bado. Mwendeshaji anahitaji kusasisha sheria za usalama.":"Haikufutwa kikamilifu. Jaribu tena au tupigie 0745716670.")}};
 </script>
 </body></html>
